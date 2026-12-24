@@ -1,0 +1,76 @@
+{
+  "images": {
+    "train": 4695,
+    "validation": 537,
+    "test": 624
+  },
+  "pneumonia_share": {
+    "train": 0.743,
+    "test": 0.625
+  },
+  "near_duplicates_test_vs_train": {
+    "dhash_8x8_within_2_bits": {
+      "pairs": 36409,
+      "test_images_involved": 491
+    },
+    "pixel_corr_32x32": {
+      ">=0.99": 0,
+      ">=0.98": 0,
+      ">=0.95": 72
+    },
+    "median_best_corr": 0.921,
+    "same_label_when_corr>=0.95": 0.847
+  },
+  "shortcut_image_size_only": {
+    "test_auc": 0.8993,
+    "median_size": {
+      "normal": [
+        1638,
+        1329
+      ],
+      "pneumonia": [
+        1168,
+        782
+      ]
+    }
+  },
+  "main": {
+    "best_epoch": 6,
+    "val_auc": 0.9989,
+    "test_auc": 0.9802,
+    "at_0.5": {
+      "threshold": 0.5,
+      "sensitivity": 0.9974,
+      "specificity": 0.6838,
+      "accuracy": 0.8798,
+      "missed_pneumonia": 1,
+      "false_alarms": 74
+    },
+    "at_val_95_sensitivity": {
+      "threshold": 0.994,
+      "sensitivity": 0.9744,
+      "specificity": 0.8675,
+      "accuracy": 0.9343,
+      "missed_pneumonia": 10,
+      "false_alarms": 31
+    }
+  },
+  "gradcam_border_share": {
+    "mean": 0.5617,
+    "uniform_map_would_be": 0.51,
+    "share_of_test_images_mostly_border": 0.4407
+  },
+  "shortcut_lungs_hidden": {
+    "best_epoch": 6,
+    "val_auc": 0.9991,
+    "test_auc": 0.8951,
+    "at_0.5": {
+      "threshold": 0.5,
+      "sensitivity": 1.0,
+      "specificity": 0.2991,
+      "accuracy": 0.7372,
+      "missed_pneumonia": 0,
+      "false_alarms": 164
+    }
+  }
+}
