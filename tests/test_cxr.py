@@ -1,7 +1,7 @@
 import numpy as np
 from PIL import Image
 
-from src.data import dhash, hamming, near_duplicates, splits
+from src.data import dhash, hamming, max_correlation, near_duplicates, splits
 from src.evaluation import hide_lungs, rates, threshold_for_sensitivity
 
 
@@ -36,3 +36,12 @@ def test_hide_lungs_keeps_only_border():
     h = hide_lungs(x)
     assert h[0, 50, 50] == 0 and h[0, 5, 50] == 200 and h[0, 50, 95] == 200
     assert x[0, 50, 50] == 200
+
+
+def test_max_correlation_separates_copies_from_lookalikes():
+    rng = np.random.default_rng(0)
+    base = rng.integers(0, 255, (3, 64, 64)).astype(np.uint8)
+    copy = np.clip(base[1].astype(int) + rng.integers(-3, 4, (64, 64)), 0, 255).astype(np.uint8)
+    corr, idx = max_correlation(np.stack([copy, base[2]]), base[:2])
+    assert corr[0] > 0.98 and idx[0] == 1
+    assert corr[1] < 0.5

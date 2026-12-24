@@ -76,6 +76,28 @@ def near_duplicates(hashes_a, hashes_b, max_bits=2):
     return pairs
 
 
+def max_correlation(images_a, images_b, size=32, chunk=512):
+    """For each image in a, its highest pixel correlation with any image in b (32×32 thumbnails).
+
+    A perceptual hash at 8×8 was tried first and flagged 491 of 624 test images as near-duplicates of
+    training images; chest X-rays simply look alike at that size. Correlation of real thumbnails
+    separates true copies (≥ 0.98) from look-alikes (typically ~0.92)."""
+    def thumbs(x):
+        x = np.asarray(x, dtype=np.float32)
+        n, h, w = x.shape
+        fh, fw = h // size, w // size                       # block-average down to size×size
+        t = x[:, :fh * size, :fw * size].reshape(n, size, fh, size, fw).mean((2, 4)).reshape(n, -1)
+        t -= t.mean(1, keepdims=True)
+        return t / np.maximum(np.linalg.norm(t, axis=1, keepdims=True), 1e-6)
+
+    B = thumbs(images_b)
+    best, arg = [], []
+    for i in range(0, len(images_a), chunk):
+        c = thumbs(images_a[i:i + chunk]) @ B.T
+        best.append(c.max(1)); arg.append(c.argmax(1))
+    return np.concatenate(best), np.concatenate(arg)
+
+
 def splits(d, seed=0, val_frac=0.10):
     """Indices for train / validation / test (see module docstring)."""
     rng = np.random.default_rng(seed)

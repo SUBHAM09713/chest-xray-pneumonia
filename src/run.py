@@ -22,7 +22,7 @@ from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import roc_auc_score, roc_curve
 
 from src import model as M
-from src.data import load, near_duplicates, splits
+from src.data import load, max_correlation, near_duplicates, splits
 from src.evaluation import hide_lungs, rates, threshold_for_sensitivity
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -40,10 +40,15 @@ def main():
     res = {"images": {"train": len(tr), "validation": len(va), "test": len(te)},
            "pneumonia_share": {"train": round(float(y[tr].mean()), 3), "test": round(float(y[te].mean()), 3)}}
 
-    # 1. near-duplicates across train/test
+    # 1. near-duplicates across train/test: a coarse perceptual hash vs real pixel correlation
     pairs = near_duplicates(d["hash"][te], d["hash"][tr], max_bits=2)
-    res["near_duplicates_test_vs_train"] = {"pairs": len(pairs), "test_images_involved": len({i for i, _ in pairs}),
-                                            "same_label": int(sum(y[te][i] == y[tr][j] for i, j in pairs))}
+    corr, nn_idx = max_correlation(x[te], x[tr])
+    res["near_duplicates_test_vs_train"] = {
+        "dhash_8x8_within_2_bits": {"pairs": len(pairs), "test_images_involved": len({i for i, _ in pairs})},
+        "pixel_corr_32x32": {f">={t}": int((corr >= t).sum()) for t in (0.99, 0.98, 0.95)},
+        "median_best_corr": round(float(np.median(corr)), 3),
+        "same_label_when_corr>=0.95": round(float((y[te][corr >= 0.95] == y[tr][nn_idx[corr >= 0.95]]).mean()), 3)
+        if (corr >= 0.95).any() else None}
 
     # 2. size-only shortcut
     def size_feats(idx):
